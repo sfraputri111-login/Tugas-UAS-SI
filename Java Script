@@ -1,0 +1,322 @@
+// Simpan file ini di GitHub sebagai: api/index.js
+const halaman = `<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jaka Umbaran Fotocopy & Print</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0a2a66;--bg:#eef3fb;--card:#fff;--cyan:#1557c0;--pink:#1d4ed8;--nota:#e3f0ff;--line:#d9e1ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(#c5d3ea 1px,transparent 1px) 0 0/22px 22px;color:var(--ink);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+h1,h2,.total{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1}
+h1{margin:22px 0 8px;font-size:clamp(30px,6vw,52px);max-width:14em}
+main{position:relative;z-index:2;max-width:1012px;margin:-30px auto 0;padding:0 16px 40px}
+.grid{display:grid;gap:18px;align-items:start}
+.grid>*{min-width:0}
+@media(min-width:780px){.grid{grid-template-columns:1.45fr 1fr}.nota{position:sticky;top:16px}}
+section,.box{background:var(--card);padding:22px;border-radius:18px;margin:0 0 18px;box-shadow:0 10px 30px #14213d14}
+.grid section{margin:0}
+.nota{background:var(--nota);border-radius:4px 4px 18px 18px;border-top:5px dashed var(--ink)}
+h2{margin:0 0 14px;font-size:23px}
+label{display:block;margin:12px 0;font-weight:600}
+.dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));column-gap:14px}
+input,select{display:block;width:100%;padding:11px 12px;margin-top:5px;font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:10px;background:#f8faff}
+input:focus,select:focus{border-color:var(--cyan);background:#fff}
+button{padding:10px 16px;font:inherit;font-weight:600;border:0;border-radius:10px;background:var(--cyan);color:#fff;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button.del{background:#b91c1c}
+#checkout,#lunas{width:100%;padding:15px;background:#c62828;font-size:16px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.total{font-size:44px;margin:14px 0;padding-top:12px;border-top:2px dashed var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
+td input,td select{min-width:90px}
+.drop{position:relative;border:2px dashed var(--cyan);border-radius:14px;padding:34px 16px;text-align:center;background:#eaf7fe;cursor:pointer}
+.drop.over{background:#cdeefd;border-style:solid}
+.drop input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.drop:focus-within{outline:3px solid var(--pink)}
+.drop span{display:block;font-weight:400;overflow-wrap:anywhere}
+.metode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metode label{display:flex;gap:8px;align-items:center;margin:0;padding:12px;background:#fff;border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.metode label:has(:checked){border-color:var(--pink);background:#e0ecff}
+.metode input{width:auto;margin:0}
+.info{background:#fff;border-radius:12px;padding:16px;text-align:center;margin:10px 0}
+.qr{width:150px;height:150px;margin:8px auto;display:grid;place-items:center;border:8px double var(--ink);font-weight:800}
+#pesanInfo.ok{background:var(--ink);color:#fff;padding:16px;border-radius:12px}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;background:#fff;padding:7px max(16px,calc(50% - 490px));font-size:13px}
+header{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px max(16px,calc(50% - 490px));border-bottom:4px solid #38bdf8}
+header strong{font:800 24px 'Bricolage Grotesque',sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+nav a,nav button{color:#fff;background:none;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:8px}
+nav button.on{color:#7dd3fc}
+.hero{display:flex;flex-wrap:wrap;gap:30px;align-items:center;justify-content:space-between;color:#fff;background:linear-gradient(120deg,#0a2a66,#1d5fd1);padding:56px max(20px,calc(50% - 480px)) 90px;clip-path:polygon(0 0,100% 0,100% 88%,55% 100%,0 90%)}
+.hero>div:first-child{flex:1 1 340px}
+.cta{display:inline-block;background:#c62828;color:#fff;font-weight:800;text-decoration:none;padding:13px 24px;border-radius:8px}
+.printer{flex:0 1 320px;margin:auto}
+.printer i{display:block;margin:auto;background:#fff;border-radius:4px}
+.printer i:nth-child(1){width:60%;height:80px;background:repeating-linear-gradient(#fff 0 12px,#bcd3f7 12px 16px)}
+.printer i:nth-child(2){height:120px;background:#38bdf8;border-radius:20px;border-top:22px solid #0284c7}
+.printer i:nth-child(3){width:70%;height:90px;margin-top:-30px;border-top:8px solid #0a2a66;background:linear-gradient(90deg,#00aeef 33%,#ec008c 33% 66%,#ffe600 66%) center/60% 20px no-repeat #fff;box-shadow:0 14px 24px #0005}
+.wrap{max-width:1012px;margin:auto;padding:44px 16px}
+.about{display:flex;flex-wrap:wrap;gap:30px}
+.about>*{flex:1 1 300px}
+.about ul{columns:2;padding-left:18px;border-left:4px solid #38bdf8;list-style-position:inside}
+.badge{background:#38bdf8;color:#10222a;border-radius:70px 16px;padding:40px;font:800 26px/1.3 'Bricolage Grotesque',sans-serif;align-self:center}
+.band{background:var(--ink);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.cards div{padding:20px;border-radius:14px;background:#ffffff14}
+.cards b{display:block;font-size:22px;color:#7dd3fc}
+.light div{background:#fff;border-top:6px solid #38bdf8;box-shadow:0 10px 30px #0a2a6614}
+.light b{color:var(--ink)}
+.center{text-align:center}
+main{max-width:1012px;margin:auto;padding:24px 16px 50px}
+footer{background:var(--ink);color:#fff;text-align:center;padding:24px 16px}
+</style>
+</head>
+<body>
+<div class="top"><span>Jl. Bumi Manti Gg. M. Said</span><span>Mitra: Jaka Umbaran Fotocopy and Print</span></div>
+<header>
+  <strong>Jaka Umbaran</strong>
+  <nav><a href="#landing">Beranda</a><a href="#layanan">Layanan</a><button id="nPesan" class="on">Pesan cetak</button><button id="nAdmin">Admin</button></nav>
+</header>
+<div id="landing">
+  <div class="hero">
+    <div><h1>Fotocopy &amp; print tanpa antre lama</h1>
+      <p>Unggah dokumen dari mana saja, harga terhitung otomatis, bayar di awal, lalu ambil hasilnya di toko.</p>
+      <a class="cta" href="#order">Pesan sekarang</a></div>
+    <div class="printer" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+  <div class="wrap about">
+    <div><h2>Cetak rapi, harga jelas</h2>
+      <p>Jaka Umbaran melayani kebutuhan dokumen, penjualan barang, dan perangkat komputer. Lewat web ini, rincian pesanan tidak lagi tercecer di obrolan.</p>
+      <ul><li>Print hitam putih</li><li>Print berwarna</li><li>Kertas A4 dan F4</li><li>Jilid lakban</li><li>Jilid spiral</li><li>File PDF dan DOCX</li></ul></div>
+    <div class="badge">Lihat total harga sebelum membayar</div>
+  </div>
+  <div class="band"><div class="wrap cards">
+    <div><b>Otomatis</b>Hitung biaya pesanan</div><div><b>A4 &amp; F4</b>Pilihan kertas</div><div><b>50 MB</b>Batas ukuran file</div><div><b>Nomor antrean</b>Muncul setelah bayar</div>
+  </div></div>
+  <div class="wrap center" id="layanan"><h2>Layanan kami</h2>
+    <div class="cards light">
+      <div><b>Print dokumen</b>Hitam putih atau berwarna, sesuai jumlah rangkap.</div>
+      <div><b>Penjilidan</b>Pilih jilid lakban atau spiral saat memesan.</div>
+      <div><b>Barang &amp; komputer</b>Penjualan barang dan penyediaan perangkat komputer di toko.</div>
+    </div>
+  </div>
+</div>
+<main id="order">
+<div id="pesan" class="grid">
+  <section>
+    <h2>Detail pesanan</h2>
+    <div class="dua">
+    <label>Nama<input id="nama"></label>
+    <label>Nomor WhatsApp<input id="wa" inputmode="tel"></label>
+    </div>
+    <label class="drop" id="drop"><b>Tarik file ke sini atau ketuk untuk memilih</b><span id="namaFile">PDF atau DOCX, maks. 50 MB</span><input id="file" type="file" accept=".pdf,.docx"></label>
+    <div class="dua">
+    <label>Jumlah halaman<input id="hal" type="number" min="1" value="1"></label>
+    <label>Kertas<select id="kertas"></select></label>
+    <label>Warna<select id="warna"><option value="bw">Hitam putih</option><option value="color">Berwarna</option></select></label>
+    <label>Jilid<select id="jilid"></select></label>
+    <label>Rangkap<input id="rangkap" type="number" min="1" value="1"></label>
+    </div>
+    <label>Catatan<input id="catatan" placeholder="Misalnya: cover warna biru"></label>
+  </section>
+  <section class="nota">
+    <h2>Nota</h2>
+    <div id="rincian"></div>
+    <div class="total" id="total"></div>
+    <button id="checkout">Lanjut bayar</button>
+    <div id="bayar" hidden>
+      <p><b>Pilih cara bayar</b> (simulasi, jangan transfer uang)</p>
+      <div class="metode">
+        <label><input type="radio" name="metode" value="QRIS" checked>QRIS</label>
+        <label><input type="radio" name="metode" value="Transfer bank">Transfer bank</label>
+      </div>
+      <div class="info" id="qris"><div class="qr">QRIS<br>CONTOH</div>Scan dengan e-wallet atau m-banking</div>
+      <div class="info" id="bank" hidden>Bank Contoh<br><b>0000 0000 0000</b><br>a.n. Jaka Umbaran (contoh)</div>
+      <button id="lunas">Konfirmasi sudah bayar</button>
+    </div>
+    <p id="pesanInfo" role="status"></p>
+  </section>
+</div>
+
+<div id="login" hidden><section>
+  <h2>Masuk admin</h2>
+  <label>PIN<input id="pin" type="password"></label>
+  <button id="masuk">Masuk</button> <span id="salah" role="status"></span>
+</section></div>
+
+<div id="admin" hidden>
+  <section><h2>Antrean pesanan</h2><div class="scroll"><table id="antrean"></table></div></section>
+  <section><h2>Daftar harga</h2><div class="scroll"><table id="harga"></table></div>
+    <p><button data-add="kertas">Tambah kertas</button> <button data-add="jilid">Tambah jilid</button></p></section>
+  <section><h2>Pencocokan kas harian</h2>
+    <label>Tanggal<input id="tgl" type="date"></label>
+    <label>Uang yang benar-benar diterima (Rp)<input id="kas" type="number" min="0"></label>
+    <div id="laporan"></div></section>
+  <button id="keluar">Keluar</button>
+</div>
+</main>
+<footer>Jaka Umbaran Fotocopy and Print, Jl. Bumi Manti Gg. M. Said</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hari=()=>new Date().toLocaleDateString('sv-SE');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+// Harga CONTOH, ganti dengan harga asli mitra lewat menu Admin
+let harga=load('harga',[
+ {t:'kertas',n:'A4',bw:500,color:1000},
+ {t:'kertas',n:'F4',bw:600,color:1200},
+ {t:'jilid',n:'Tanpa jilid',bw:0},
+ {t:'jilid',n:'Lakban',bw:5000},
+ {t:'jilid',n:'Spiral',bw:10000}]);
+let orders=load('orders',[]), trx=load('trx',[]);
+
+// Penyimpanan file di IndexedDB
+const db=new Promise((ok,no)=>{const r=indexedDB.open('cetak',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=no});
+const store=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r.result);t.onerror=no})};
+
+function isiPilihan(){
+  for(const t of['kertas','jilid'])
+    $(t).innerHTML=harga.map((h,i)=>h.t===t?\`<option value="\${i}">\${esc(h.n)}</option>\`:'').join('');
+  hitung();
+}
+function detail(){
+  const k=harga[$('kertas').value], j=harga[$('jilid').value];
+  if(!k||!j) return null;
+  const hal=Math.max(1,parseInt($('hal').value)||1), r=Math.max(1,parseInt($('rangkap').value)||1);
+  const w=$('warna').value;
+  return{hal,rangkap:r,kertas:k.n,warna:w==='bw'?'Hitam putih':'Berwarna',jilid:j.n,satuan:k[w],biayaJilid:j.bw,total:(hal*k[w]+j.bw)*r};
+}
+function hitung(){
+  const d=detail(); $('bayar').hidden=true;
+  $('rincian').innerHTML=d?\`\${d.hal} hlm × \${rp(d.satuan)} (\${esc(d.kertas)}, \${d.warna})<br>Jilid \${esc(d.jilid)}: \${rp(d.biayaJilid)}<br>Rangkap: \${d.rangkap}\`:'Daftar harga belum lengkap.';
+  $('total').textContent=rp(d?d.total:0);
+}
+$('pesan').addEventListener('input',e=>{if(e.target.name==='metode'){$('qris').hidden=e.target.value!=='QRIS';$('bank').hidden=!$('qris').hidden}else hitung()});
+
+$('file').onchange=async()=>{
+  const f=$('file').files[0], info=$('pesanInfo'); info.textContent='';
+  $('namaFile').textContent='PDF atau DOCX, maks. 50 MB'; info.className='';
+  if(!f) return;
+  if(f.size>50*1024*1024||!/\\.(pdf|docx)$/i.test(f.name)){$('file').value='';info.textContent='Pilih file PDF atau DOCX maksimal 50 MB.';return}
+  $('namaFile').textContent=\`Terpilih: \${f.name} (\${(f.size/1048576).toFixed(1)} MB)\`;
+  if(/\\.docx$/i.test(f.name)){info.textContent='DOCX: isi jumlah halaman manual. PDF lebih disarankan agar format tidak berubah.';return}
+  try{
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+    $('hal').value=pdf.numPages; hitung();
+  }catch{info.textContent='Halaman tidak terbaca. Isi jumlahnya manual.'}
+};
+
+for(const ev of['dragover','dragleave','drop'])$('drop').addEventListener(ev,e=>{
+  e.preventDefault(); $('drop').classList.toggle('over',ev==='dragover');
+  if(ev==='drop'&&e.dataTransfer.files.length){$('file').files=e.dataTransfer.files;hitung();$('file').onchange()}
+});
+
+$('checkout').onclick=()=>{
+  $('pesanInfo').className='';
+  const ok=$('nama').value.trim()&&$('wa').value.trim()&&$('file').files[0]&&detail();
+  $('bayar').hidden=!ok;
+  $('pesanInfo').textContent=ok?'':'Isi nama, nomor WhatsApp, dan pilih dokumen dulu.';
+};
+$('lunas').onclick=async()=>{
+  const f=$('file').files[0], d=detail(), id='JU'+Date.now().toString().slice(-8);
+  $('lunas').disabled=true;
+  try{
+    await store('readwrite',s=>s.put(f,id));
+    orders=load('orders',[]); trx=load('trx',[]);
+    orders.push({id,tgl:hari(),nama:$('nama').value.trim(),wa:$('wa').value.trim(),file:f.name,catatan:$('catatan').value,status:'Antre',...d});
+    trx.push({id,tgl:hari(),total:d.total,metode:document.querySelector('[name=metode]:checked').value});
+    save('orders',orders); save('trx',trx);
+    $('file').value=''; $('bayar').hidden=true;
+    $('namaFile').textContent='PDF atau DOCX, maks. 50 MB'; $('pesanInfo').className='ok';
+    $('pesanInfo').textContent=\`Pembayaran tercatat. Nomor antrean Anda \${id}.\`;
+  }catch{$('pesanInfo').textContent='Pesanan gagal disimpan. Coba lagi.'}
+  $('lunas').disabled=false;
+};
+
+function render(){
+  $('antrean').innerHTML='<tr><th>Pesanan<th>Rincian<th>Total<th>Status<th>Aksi</tr>'+(orders.map((o,i)=>\`<tr>
+  <td><b>\${o.id}</b><br><input data-o="\${i}" data-k="nama" value="\${esc(o.nama)}" aria-label="Nama">\${esc(o.wa)}
+  <td>\${esc(o.file)}<br>\${o.hal} hlm × \${o.rangkap}, \${esc(o.kertas)}, \${o.warna}, \${esc(o.jilid)}<br>\${esc(o.catatan)}
+  <td>\${rp(o.total)}
+  <td><select data-o="\${i}" data-k="status" aria-label="Status">\${['Antre','Dicetak','Selesai'].map(s=>\`<option \${s===o.status?'selected':''}>\${s}</option>\`).join('')}</select>
+  <td><button data-file="\${o.id}">Unduh</button> <button class="del" data-delo="\${i}">Hapus</button></tr>\`).join('')||'<tr><td colspan="5">Belum ada pesanan.</tr>');
+  $('harga').innerHTML='<tr><th>Jenis<th>Nama<th>Hitam putih / biaya jilid<th>Warna<th></tr>'+harga.map((h,i)=>\`<tr><td>\${h.t}
+  \${['n','bw','color'].map(k=>k==='color'&&h.t==='jilid'?'<td>':\`<td><input data-h="\${i}" data-k="\${k}" \${k==='n'?'':'type="number" min="0"'} value="\${esc(h[k])}" aria-label="\${k}">\`).join('')}
+  <td><button class="del" data-delh="\${i}">Hapus</button></tr>\`).join('');
+  laporan();
+}
+function laporan(){
+  const t=trx.filter(x=>x.tgl===$('tgl').value), jml=t.reduce((a,x)=>a+x.total,0);
+  const lembar=orders.filter(o=>o.tgl===$('tgl').value&&o.status==='Selesai').reduce((a,o)=>a+o.hal*o.rangkap,0);
+  const s=$('kas').value===''?null:$('kas').value-jml;
+  $('laporan').innerHTML=\`<p>\${t.length} transaksi, tercatat <b>\${rp(jml)}</b>. Halaman selesai dicetak: \${lembar}.<br>\${s===null?'Isi uang diterima untuk melihat selisih.':s===0?'Kas cocok.':\`Selisih \${rp(s)}, perlu diperiksa.\`}</p>\`;
+}
+$('admin').addEventListener('change',e=>{
+  const {o,h,k}=e.target.dataset, v=e.target.value;
+  if(o!==undefined){orders[o][k]=v;save('orders',orders)}
+  else if(h!==undefined){harga[h][k]=k==='n'?v:Math.max(0,+v);save('harga',harga);isiPilihan()}
+  laporan();
+});
+$('admin').addEventListener('click',async e=>{
+  const d=e.target.dataset;
+  if(d.add) harga.push({t:d.add,n:'Baru',bw:0,color:0});
+  else if(d.delh!==undefined){
+    if(harga.filter(x=>x.t===harga[d.delh].t).length<2) return;
+    harga.splice(d.delh,1);
+  }else if(d.delo!==undefined){
+    if(e.target.textContent!=='Yakin hapus?'){e.target.textContent='Yakin hapus?';return}
+    const [o]=orders.splice(d.delo,1); save('orders',orders); await store('readwrite',s=>s.delete(o.id));
+  }else if(d.file){
+    const f=await store('readonly',s=>s.get(d.file)); if(!f) return;
+    const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; a.click(); return;
+  }else return;
+  save('harga',harga); isiPilihan(); render();
+});
+
+let aktif=false, timer;
+function tampil(v){
+  $('pesan').hidden=v!=='pesan'; $('landing').hidden=v!=='pesan';
+  $('login').hidden=!(v==='admin'&&!aktif);
+  $('admin').hidden=!(v==='admin'&&aktif);
+  $('nPesan').className=v==='pesan'?'on':''; $('nAdmin').className=v==='admin'?'on':'';
+  if(v==='admin'&&aktif){orders=load('orders',[]);trx=load('trx',[]);render()}
+}
+// Logout otomatis setelah 30 menit tanpa aktivitas
+function diam(){clearTimeout(timer);if(aktif)timer=setTimeout(()=>{aktif=false;tampil('pesan')},30*60*1000)}
+['click','keydown','mousemove','touchstart'].forEach(ev=>addEventListener(ev,diam));
+$('nPesan').onclick=()=>{tampil('pesan');$('order').scrollIntoView()};
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>tampil('pesan')));
+$('nAdmin').onclick=()=>tampil('admin');
+$('masuk').onclick=()=>{
+  if($('pin').value!=='1234'){$('salah').textContent='PIN salah.';return}
+  aktif=true; $('pin').value=''; $('salah').textContent=''; diam(); tampil('admin');
+};
+$('keluar').onclick=()=>{aktif=false;tampil('pesan')};
+$('tgl').value=hari(); $('tgl').oninput=$('kas').oninput=laporan;
+isiPilihan();
+</script>
+</body>
+</html>
+`;
+
+module.exports = (req, res) => {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.end(halaman);
+};
+
+// Pesan saat dijalankan di compiler
+if (require.main === module) {
+  console.log('Kode berhasil dijalankan. Deploy ke Vercel untuk melihat websitenya.');
+}
