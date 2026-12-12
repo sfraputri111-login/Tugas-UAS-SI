@@ -1,4 +1,5 @@
-<!doctype html>
+// Simpan file ini di GitHub sebagai: api/index.js
+const halaman = `<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -81,7 +82,7 @@ footer{background:var(--ink);color:#fff;text-align:center;padding:24px 16px}
 <div class="top"><span>Jl. Bumi Manti Gg. M. Said</span><span>Mitra: Jaka Umbaran Fotocopy and Print</span></div>
 <header>
   <strong>Jaka Umbaran</strong>
-  <nav><a href="#landing">Beranda</a><a href="#layanan">Layanan</a><button id="nPesan" class="on">Pesan cetak</button><button id="nAdmin">Admin</button></nav>
+  <nav><button id="nPesan" class="on">Beranda</button><button id="nAdmin">Admin</button></nav>
 </header>
 <div id="landing">
   <div class="hero">
@@ -186,7 +187,7 @@ const store=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const
 
 function isiPilihan(){
   for(const t of['kertas','jilid'])
-    $(t).innerHTML=harga.map((h,i)=>h.t===t?`<option value="${i}">${esc(h.n)}</option>`:'').join('');
+    $(t).innerHTML=harga.map((h,i)=>h.t===t?\`<option value="\${i}">\${esc(h.n)}</option>\`:'').join('');
   hitung();
 }
 function detail(){
@@ -198,7 +199,7 @@ function detail(){
 }
 function hitung(){
   const d=detail(); $('bayar').hidden=true;
-  $('rincian').innerHTML=d?`${d.hal} hlm × ${rp(d.satuan)} (${esc(d.kertas)}, ${d.warna})<br>Jilid ${esc(d.jilid)}: ${rp(d.biayaJilid)}<br>Rangkap: ${d.rangkap}`:'Daftar harga belum lengkap.';
+  $('rincian').innerHTML=d?\`\${d.hal} hlm × \${rp(d.satuan)} (\${esc(d.kertas)}, \${d.warna})<br>Jilid \${esc(d.jilid)}: \${rp(d.biayaJilid)}<br>Rangkap: \${d.rangkap}\`:'Daftar harga belum lengkap.';
   $('total').textContent=rp(d?d.total:0);
 }
 $('pesan').addEventListener('input',e=>{if(e.target.name==='metode'){$('qris').hidden=e.target.value!=='QRIS';$('bank').hidden=!$('qris').hidden}else hitung()});
@@ -207,9 +208,9 @@ $('file').onchange=async()=>{
   const f=$('file').files[0], info=$('pesanInfo'); info.textContent='';
   $('namaFile').textContent='PDF atau DOCX, maks. 50 MB'; info.className='';
   if(!f) return;
-  if(f.size>50*1024*1024||!/\.(pdf|docx)$/i.test(f.name)){$('file').value='';info.textContent='Pilih file PDF atau DOCX maksimal 50 MB.';return}
-  $('namaFile').textContent=`Terpilih: ${f.name} (${(f.size/1048576).toFixed(1)} MB)`;
-  if(/\.docx$/i.test(f.name)){info.textContent='DOCX: isi jumlah halaman manual. PDF lebih disarankan agar format tidak berubah.';return}
+  if(f.size>50*1024*1024||!/\\.(pdf|docx)$/i.test(f.name)){$('file').value='';info.textContent='Pilih file PDF atau DOCX maksimal 50 MB.';return}
+  $('namaFile').textContent=\`Terpilih: \${f.name} (\${(f.size/1048576).toFixed(1)} MB)\`;
+  if(/\\.docx$/i.test(f.name)){info.textContent='DOCX: isi jumlah halaman manual. PDF lebih disarankan agar format tidak berubah.';return}
   try{
     pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
@@ -239,28 +240,28 @@ $('lunas').onclick=async()=>{
     save('orders',orders); save('trx',trx);
     $('file').value=''; $('bayar').hidden=true;
     $('namaFile').textContent='PDF atau DOCX, maks. 50 MB'; $('pesanInfo').className='ok';
-    $('pesanInfo').textContent=`Pembayaran tercatat. Nomor antrean Anda ${id}.`;
+    $('pesanInfo').textContent=\`Pembayaran tercatat. Nomor antrean Anda \${id}.\`;
   }catch{$('pesanInfo').textContent='Pesanan gagal disimpan. Coba lagi.'}
   $('lunas').disabled=false;
 };
 
 function render(){
-  $('antrean').innerHTML='<tr><th>Pesanan<th>Rincian<th>Total<th>Status<th>Aksi</tr>'+(orders.map((o,i)=>`<tr>
-  <td><b>${o.id}</b><br><input data-o="${i}" data-k="nama" value="${esc(o.nama)}" aria-label="Nama">${esc(o.wa)}
-  <td>${esc(o.file)}<br>${o.hal} hlm × ${o.rangkap}, ${esc(o.kertas)}, ${o.warna}, ${esc(o.jilid)}<br>${esc(o.catatan)}
-  <td>${rp(o.total)}
-  <td><select data-o="${i}" data-k="status" aria-label="Status">${['Antre','Dicetak','Selesai'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
-  <td><button data-file="${o.id}">Unduh</button> <button class="del" data-delo="${i}">Hapus</button></tr>`).join('')||'<tr><td colspan="5">Belum ada pesanan.</tr>');
-  $('harga').innerHTML='<tr><th>Jenis<th>Nama<th>Hitam putih / biaya jilid<th>Warna<th></tr>'+harga.map((h,i)=>`<tr><td>${h.t}
-  ${['n','bw','color'].map(k=>k==='color'&&h.t==='jilid'?'<td>':`<td><input data-h="${i}" data-k="${k}" ${k==='n'?'':'type="number" min="0"'} value="${esc(h[k])}" aria-label="${k}">`).join('')}
-  <td><button class="del" data-delh="${i}">Hapus</button></tr>`).join('');
+  $('antrean').innerHTML='<tr><th>Pesanan<th>Rincian<th>Total<th>Status<th>Aksi</tr>'+(orders.map((o,i)=>\`<tr>
+  <td><b>\${o.id}</b><br><input data-o="\${i}" data-k="nama" value="\${esc(o.nama)}" aria-label="Nama">\${esc(o.wa)}
+  <td>\${esc(o.file)}<br>\${o.hal} hlm × \${o.rangkap}, \${esc(o.kertas)}, \${o.warna}, \${esc(o.jilid)}<br>\${esc(o.catatan)}
+  <td>\${rp(o.total)}
+  <td><select data-o="\${i}" data-k="status" aria-label="Status">\${['Antre','Dicetak','Selesai'].map(s=>\`<option \${s===o.status?'selected':''}>\${s}</option>\`).join('')}</select>
+  <td><button data-file="\${o.id}">Unduh</button> <button class="del" data-delo="\${i}">Hapus</button></tr>\`).join('')||'<tr><td colspan="5">Belum ada pesanan.</tr>');
+  $('harga').innerHTML='<tr><th>Jenis<th>Nama<th>Hitam putih / biaya jilid<th>Warna<th></tr>'+harga.map((h,i)=>\`<tr><td>\${h.t}
+  \${['n','bw','color'].map(k=>k==='color'&&h.t==='jilid'?'<td>':\`<td><input data-h="\${i}" data-k="\${k}" \${k==='n'?'':'type="number" min="0"'} value="\${esc(h[k])}" aria-label="\${k}">\`).join('')}
+  <td><button class="del" data-delh="\${i}">Hapus</button></tr>\`).join('');
   laporan();
 }
 function laporan(){
   const t=trx.filter(x=>x.tgl===$('tgl').value), jml=t.reduce((a,x)=>a+x.total,0);
   const lembar=orders.filter(o=>o.tgl===$('tgl').value&&o.status==='Selesai').reduce((a,o)=>a+o.hal*o.rangkap,0);
   const s=$('kas').value===''?null:$('kas').value-jml;
-  $('laporan').innerHTML=`<p>${t.length} transaksi, tercatat <b>${rp(jml)}</b>. Halaman selesai dicetak: ${lembar}.<br>${s===null?'Isi uang diterima untuk melihat selisih.':s===0?'Kas cocok.':`Selisih ${rp(s)}, perlu diperiksa.`}</p>`;
+  $('laporan').innerHTML=\`<p>\${t.length} transaksi, tercatat <b>\${rp(jml)}</b>. Halaman selesai dicetak: \${lembar}.<br>\${s===null?'Isi uang diterima untuk melihat selisih.':s===0?'Kas cocok.':\`Selisih \${rp(s)}, perlu diperiksa.\`}</p>\`;
 }
 $('admin').addEventListener('change',e=>{
   const {o,h,k}=e.target.dataset, v=e.target.value;
@@ -295,7 +296,7 @@ function tampil(v){
 // Logout otomatis setelah 30 menit tanpa aktivitas
 function diam(){clearTimeout(timer);if(aktif)timer=setTimeout(()=>{aktif=false;tampil('pesan')},30*60*1000)}
 ['click','keydown','mousemove','touchstart'].forEach(ev=>addEventListener(ev,diam));
-$('nPesan').onclick=()=>{tampil('pesan');$('order').scrollIntoView()};
+$('nPesan').onclick=()=>{tampil('pesan');scrollTo(0,0)};
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>tampil('pesan')));
 $('nAdmin').onclick=()=>tampil('admin');
 $('masuk').onclick=()=>{
@@ -308,3 +309,14 @@ isiPilihan();
 </script>
 </body>
 </html>
+`;
+
+module.exports = (req, res) => {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.end(halaman);
+};
+
+// Pesan saat dijalankan di compiler
+if (require.main === module) {
+  console.log('Kode berhasil dijalankan. Deploy ke Vercel untuk melihat websitenya.');
+}
