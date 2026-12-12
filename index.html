@@ -92,7 +92,7 @@ footer{background:var(--ink);color:#fff;text-align:center;padding:24px 16px}
   </div>
   <div class="wrap about">
     <div><h2>Cetak rapi, harga jelas</h2>
-      <p>Jaka Umbaran melayani kebutuhan dokumen, penjualan barang, dan perangkat komputer. Lewat web ini, rincian pesanan tidak lagi tercecer di obrolan.</p>
+      <p>Jaka Umbaran melayani kebutuhan dokumen, penjualan barang, dan perangkat komputer. Lewat web ini, rincian pesanan tidak lagi tercecer.</p>
       <ul><li>Print hitam putih</li><li>Print berwarna</li><li>Kertas A4 dan F4</li><li>Jilid lakban</li><li>Jilid spiral</li><li>File PDF dan DOCX</li></ul></div>
     <div class="badge">Lihat total harga sebelum membayar</div>
   </div>
@@ -309,13 +309,3 @@ isiPilihan();
 </body>
 </html>
 `;
-
-module.exports = (req, res) => {
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.end(halaman);
-};
-
-// Pesan saat dijalankan di compiler
-if (require.main === module) {
-  console.log('Kode berhasil dijalankan. Deploy ke Vercel untuk melihat websitenya.');
-}
