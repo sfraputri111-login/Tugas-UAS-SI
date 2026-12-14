@@ -11,7 +11,7 @@
 body{margin:0;background:var(--bg) radial-gradient(#c5d3ea 1px,transparent 1px) 0 0/22px 22px;color:var(--ink);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
 h1,h2,.total{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1}
 h1{margin:22px 0 8px;font-size:clamp(30px,6vw,52px);max-width:14em}
-main{position:relative;z-index:2;max-width:1012px;margin:0 auto;padding:24px 16px 50px}
+main{position:relative;z-index:2;max-width:1012px;margin:-30px auto 0;padding:0 16px 40px}
 .grid{display:grid;gap:18px;align-items:start}
 .grid>*{min-width:0}
 @media(min-width:780px){.grid{grid-template-columns:1.45fr 1fr}.nota{position:sticky;top:16px}}
@@ -73,7 +73,10 @@ nav button.on{color:#7dd3fc}
 .light div{background:#fff;border-top:6px solid #38bdf8;box-shadow:0 10px 30px #0a2a6614}
 .light b{color:var(--ink)}
 .center{text-align:center}
+main{max-width:1012px;margin:auto;padding:24px 16px 50px}
 footer{background:var(--ink);color:#fff;text-align:center;padding:24px 16px}
+#qrContoh{display:flex;justify-content:center}
+button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -91,8 +94,8 @@ footer{background:var(--ink);color:#fff;text-align:center;padding:24px 16px}
   </div>
   <div class="wrap about">
     <div><h2>Cetak rapi, harga jelas</h2>
-      <p>Jaka Umbaran melayani kebutuhan dokumen, penjualan barang, dan perangkat komputer. Lewat web ini, rincian pesanan tidak lagi tercecer.</p>
-      <ul><li>Print hitam putih</li><li>Print berwarna</li><li>Kertas A4 dan F4</li><li>Jilid lakban</li><li>Jilid spiral</li><li>File PDF dan DOCX</li></ul></div>
+      <p>Jaka Umbaran melayani kebutuhan dokumen, penjualan barang, dan perangkat komputer. Lewat web ini, rincian pesanan tidak lagi tercecer di obrolan.</p>
+      <ul><li>Print hitam putih</li><li>Print berwarna</li><li>Kertas A4 dan F4</li><li>Jilid dokumen</li><li>Gambar JPG dan PNG</li><li>File PDF dan DOCX</li></ul></div>
     <div class="badge">Lihat total harga sebelum membayar</div>
   </div>
   <div class="band"><div class="wrap cards">
@@ -101,7 +104,7 @@ footer{background:var(--ink);color:#fff;text-align:center;padding:24px 16px}
   <div class="wrap center" id="layanan"><h2>Layanan kami</h2>
     <div class="cards light">
       <div><b>Print dokumen</b>Hitam putih atau berwarna, sesuai jumlah rangkap.</div>
-      <div><b>Penjilidan</b>Pilih jilid lakban atau spiral saat memesan.</div>
+      <div><b>Penjilidan</b>Pilih dengan atau tanpa jilid saat memesan.</div>
       <div><b>Barang &amp; komputer</b>Penjualan barang dan penyediaan perangkat komputer di toko.</div>
     </div>
   </div>
@@ -112,9 +115,9 @@ footer{background:var(--ink);color:#fff;text-align:center;padding:24px 16px}
     <h2>Detail pesanan</h2>
     <div class="dua">
     <label>Nama<input id="nama"></label>
-    <label>Nomor WhatsApp<input id="wa" inputmode="tel"></label>
+    <label>Nomor WhatsApp<input id="wa" type="tel" inputmode="numeric" maxlength="15" placeholder="08xxxxxxxxxx" oninput="this.value=this.value.replace(/\D/g,'')"></label>
     </div>
-    <label class="drop" id="drop"><b>Tarik file ke sini atau ketuk untuk memilih</b><span id="namaFile">PDF atau DOCX, maks. 50 MB</span><input id="file" type="file" accept=".pdf,.docx"></label>
+    <label class="drop" id="drop"><b>Tarik file ke sini atau ketuk untuk memilih</b><span id="namaFile">PDF, DOCX, JPG, atau PNG, maks. 50 MB</span><input id="file" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png"></label>
     <div class="dua">
     <label>Jumlah halaman<input id="hal" type="number" min="1" value="1"></label>
     <label>Kertas<select id="kertas"></select></label>
@@ -126,19 +129,22 @@ footer{background:var(--ink);color:#fff;text-align:center;padding:24px 16px}
   </section>
   <section class="nota">
     <h2>Nota</h2>
-    <div id="rincian"></div>
+    <div id="hitungan"><div id="rincian"></div>
     <div class="total" id="total"></div>
     <button id="checkout">Lanjut bayar</button>
     <div id="bayar" hidden>
-      <p><b>Pilih cara bayar</b> (simulasi, jangan transfer uang)</p>
+      <p><b>Pilih cara bayar</b></p>
       <div class="metode">
-        <label><input type="radio" name="metode" value="QRIS" checked>QRIS</label>
-        <label><input type="radio" name="metode" value="Transfer bank">Transfer bank</label>
+        <label><input type="radio" name="metode" value="QRIS">QRIS</label>
+        <label><input type="radio" name="metode" value="Bank BNI">Bank BNI</label>
       </div>
-      <div class="info" id="qris"><div class="qr">QRIS<br>CONTOH</div>Scan dengan e-wallet atau m-banking</div>
-      <div class="info" id="bank" hidden>Bank Contoh<br><b>0000 0000 0000</b><br>a.n. Jaka Umbaran (contoh)</div>
-      <button id="lunas">Konfirmasi sudah bayar</button>
+      <div class="info" id="qris" hidden><img id="fotoQris" alt="QRIS" width="200" hidden><div id="qrContoh"></div></div>
+      <div class="info" id="bank" hidden>Bank BNI<br><b>0000 0000 0000</b><br>a.n. Jaka Umbaran</div>
+      <label>Bukti pembayaran (foto atau screenshot)<input id="bukti" type="file" accept="image/*"></label>
+      <button id="lunas">Kirim bukti bayar</button>
     </div>
+    </div>
+    <div id="status" role="status" hidden></div>
     <p id="pesanInfo" role="status"></p>
   </section>
 </div>
@@ -150,18 +156,19 @@ footer{background:var(--ink);color:#fff;text-align:center;padding:24px 16px}
 </section></div>
 
 <div id="admin" hidden>
-  <section><h2>Antrean pesanan</h2><div class="scroll"><table id="antrean"></table></div></section>
-  <section><h2>Daftar harga</h2><div class="scroll"><table id="harga"></table></div>
-    <p><button data-add="kertas">Tambah kertas</button> <button data-add="jilid">Tambah jilid</button></p></section>
-  <section><h2>Pencocokan kas harian</h2>
+  <section><h2>Antrean pesanan</h2><div class="scroll"><table id="antrean"></table></div><div id="buktiBox" hidden><p><b>Bukti pembayaran</b> <button onclick="$('buktiBox').hidden=true">Tutup bukti</button></p><img id="buktiImg" alt="Bukti pembayaran" style="max-width:100%;max-height:420px"></div></section>
+  <section><h2>Daftar harga</h2><div class="scroll"><table id="harga"></table></div></section>
+  <section><h2>Uang kas harian</h2>
     <label>Tanggal<input id="tgl" type="date"></label>
-    <label>Uang yang benar-benar diterima (Rp)<input id="kas" type="number" min="0"></label>
+    <div class="dua"><label>Penjualan di toko (Rp)<input id="kas" type="number" min="1"></label><label>Keterangan<input id="ket"></label></div>
+    <button id="catat">Catat uang toko</button>
     <div id="laporan"></div></section>
   <button id="keluar">Keluar</button>
 </div>
 </main>
 <footer>Jaka Umbaran Fotocopy and Print, Jl. Bumi Manti Gg. M. Said</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
@@ -171,12 +178,11 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{retur
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 
 // Harga CONTOH, ganti dengan harga asli mitra lewat menu Admin
-let harga=load('harga',[
+let harga=load('harga2',[
  {t:'kertas',n:'A4',bw:500,color:1000},
  {t:'kertas',n:'F4',bw:600,color:1200},
  {t:'jilid',n:'Tanpa jilid',bw:0},
- {t:'jilid',n:'Lakban',bw:5000},
- {t:'jilid',n:'Spiral',bw:10000}]);
+ {t:'jilid',n:'Jilid',bw:5000}]);
 let orders=load('orders',[]), trx=load('trx',[]);
 
 // Penyimpanan file di IndexedDB
@@ -196,24 +202,46 @@ function detail(){
   return{hal,rangkap:r,kertas:k.n,warna:w==='bw'?'Hitam putih':'Berwarna',jilid:j.n,satuan:k[w],biayaJilid:j.bw,total:(hal*k[w]+j.bw)*r};
 }
 function hitung(){
-  const d=detail(); $('bayar').hidden=true;
+  const d=detail(); $('bayar').hidden=true; $('checkout').hidden=false;
   $('rincian').innerHTML=d?`${d.hal} hlm × ${rp(d.satuan)} (${esc(d.kertas)}, ${d.warna})<br>Jilid ${esc(d.jilid)}: ${rp(d.biayaJilid)}<br>Rangkap: ${d.rangkap}`:'Daftar harga belum lengkap.';
   $('total').textContent=rp(d?d.total:0);
 }
-$('pesan').addEventListener('input',e=>{if(e.target.name==='metode'){$('qris').hidden=e.target.value!=='QRIS';$('bank').hidden=!$('qris').hidden}else hitung()});
+$('pesan').addEventListener('input',e=>{if(e.target.name==='metode'){$('qris').hidden=e.target.value!=='QRIS';$('bank').hidden=e.target.value==='QRIS';document.querySelectorAll('[name=metode]').forEach(x=>x.parentElement.hidden=!x.checked)}else if(e.target.id!=='bukti')hitung()});
 
+// Hitung halaman: PDF dibaca pdf.js, gambar 1 halaman, DOCX dari data Word
+async function halamanDocx(f){
+  const b=new Uint8Array(await f.arrayBuffer()), v=new DataView(b.buffer);
+  let e=b.length-22; while(e>0&&v.getUint32(e,true)!==0x06054b50)e--;
+  let p=v.getUint32(e+16,true);
+  for(let i=0;i<v.getUint16(e+10,true);i++){
+    const n=v.getUint16(p+28,true), nama=new TextDecoder().decode(b.slice(p+46,p+46+n));
+    if(nama==='docProps/app.xml'){
+      const l=v.getUint32(p+42,true), mulai=l+30+v.getUint16(l+26,true)+v.getUint16(l+28,true);
+      const z=new Blob([b.slice(mulai,mulai+v.getUint32(p+20,true))]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return +((await new Response(z).text()).match(/<Pages>(\d+)</)||[])[1];
+    }
+    p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  }
+}
 $('file').onchange=async()=>{
-  const f=$('file').files[0], info=$('pesanInfo'); info.textContent='';
-  $('namaFile').textContent='PDF atau DOCX, maks. 50 MB'; info.className='';
+  const f=$('file').files[0], info=$('pesanInfo'); info.textContent=''; info.className='';
+  $('namaFile').textContent='PDF, DOCX, JPG, atau PNG, maks. 50 MB';
   if(!f) return;
-  if(f.size>50*1024*1024||!/\.(pdf|docx)$/i.test(f.name)){$('file').value='';info.textContent='Pilih file PDF atau DOCX maksimal 50 MB.';return}
-  $('namaFile').textContent=`Terpilih: ${f.name} (${(f.size/1048576).toFixed(1)} MB)`;
-  if(/\.docx$/i.test(f.name)){info.textContent='DOCX: isi jumlah halaman manual. PDF lebih disarankan agar format tidak berubah.';return}
+  if(f.size>50*1024*1024||!/\.(pdf|docx|jpe?g|png)$/i.test(f.name)){$('file').value='';info.textContent='Pilih PDF, DOCX, JPG, atau PNG maksimal 50 MB.';return}
+  $('namaFile').textContent=`Terpilih: ${f.name}`;
+  $('hal').value=''; $('checkout').disabled=true; info.textContent='Menghitung halaman...';
+  let n=0;
   try{
-    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
-    $('hal').value=pdf.numPages; hitung();
-  }catch{info.textContent='Halaman tidak terbaca. Isi jumlahnya manual.'}
+    if(/\.pdf$/i.test(f.name)){
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      n=(await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise).numPages;
+    }else n=/\.docx$/i.test(f.name)?await halamanDocx(f):1;
+  }catch(e){console.error(e)}
+  if($('file').files[0]!==f) return;
+  $('checkout').disabled=false;
+  if(n){$('hal').value=n;info.textContent=`${n} halaman terdeteksi.`+(/docx$/i.test(f.name)?' Cek kembali jumlahnya.':'')}
+  else info.textContent='Halaman tidak terbaca. Isi jumlah halaman secara manual.';
+  hitung();
 };
 
 for(const ev of['dragover','dragleave','drop'])$('drop').addEventListener(ev,e=>{
@@ -223,65 +251,100 @@ for(const ev of['dragover','dragleave','drop'])$('drop').addEventListener(ev,e=>
 
 $('checkout').onclick=()=>{
   $('pesanInfo').className='';
-  const ok=$('nama').value.trim()&&$('wa').value.trim()&&$('file').files[0]&&detail();
-  $('bayar').hidden=!ok;
-  $('pesanInfo').textContent=ok?'':'Isi nama, nomor WhatsApp, dan pilih dokumen dulu.';
+  const ok=$('nama').value.trim()&&/^\d{10,15}$/.test($('wa').value)&&$('file').files[0]&&+$('hal').value>0&&detail();
+  $('bayar').hidden=!ok; $('checkout').hidden=!!ok;
+  document.querySelectorAll('[name=metode]').forEach(x=>{x.checked=false;x.parentElement.hidden=false}); $('qris').hidden=$('bank').hidden=true;
+  $('pesanInfo').textContent=ok?'':'Isi nama, nomor WhatsApp (10-15 angka), dan pilih dokumen, serta pastikan jumlah halaman terisi.';
 };
 $('lunas').onclick=async()=>{
   const f=$('file').files[0], d=detail(), id='JU'+Date.now().toString().slice(-8);
+  if(!document.querySelector('[name=metode]:checked')){$('pesanInfo').textContent='Pilih cara bayar dulu.';return}
+  const bukti=$('bukti').files[0];
+  if(!bukti||!bukti.type.startsWith('image/')){$('pesanInfo').textContent='Unggah foto bukti pembayaran dulu.';return}
   $('lunas').disabled=true;
   try{
     await store('readwrite',s=>s.put(f,id));
+    await store('readwrite',s=>s.put(bukti,id+'-bukti'));
     orders=load('orders',[]); trx=load('trx',[]);
-    orders.push({id,tgl:hari(),nama:$('nama').value.trim(),wa:$('wa').value.trim(),file:f.name,catatan:$('catatan').value,status:'Antre',...d});
-    trx.push({id,tgl:hari(),total:d.total,metode:document.querySelector('[name=metode]:checked').value});
-    save('orders',orders); save('trx',trx);
-    $('file').value=''; $('bayar').hidden=true;
-    $('namaFile').textContent='PDF atau DOCX, maks. 50 MB'; $('pesanInfo').className='ok';
-    $('pesanInfo').textContent=`Pembayaran tercatat. Nomor antrean Anda ${id}.`;
+    orders.push({id,metode:document.querySelector('[name=metode]:checked').value,tgl:hari(),waktu:Date.now(),nama:$('nama').value.trim(),wa:$('wa').value.trim(),file:f.name,catatan:$('catatan').value,status:'Verifikasi',...d});
+    save('orders',orders); save('saya',id); $('bukti').value='';
+    $('file').value=''; $('namaFile').textContent='PDF, DOCX, JPG, atau PNG, maks. 50 MB';
+    $('pesanInfo').textContent=''; cekStatus();
   }catch{$('pesanInfo').textContent='Pesanan gagal disimpan. Coba lagi.'}
   $('lunas').disabled=false;
 };
-
+let terakhir='';
+function cekStatus(){
+  const o=load('orders',[]).find(x=>x.id===load('saya',''));
+  $('hitungan').hidden=!!o; $('status').hidden=!o;
+  const kunci=o?o.id+o.status:''; if(kunci===terakhir) return; terakhir=kunci;
+  if(!o) return;
+  const selesai=o.status==='Selesai';
+  if(o.status==='Verifikasi'||o.status==='Ditolak'){
+    const t=o.status==='Ditolak';
+    $('status').innerHTML=`<div class="info"><h2>${t?'❌ Pembayaran belum diterima':'🔎 Pembayaran sedang dicek'}</h2><p>Total ${rp(o.total)}<br>${t?'Hubungi petugas toko atau pesan ulang.':'Nomor antrean muncul setelah pembayaran diterima.'}</p><button id="lagi">Pesan lagi</button></div>`;
+  }else
+  $('status').innerHTML=`<div class="info"><h2>${selesai?'✅ Pesanan sudah selesai':'⏳ Silakan menunggu'}</h2>
+  <p>Nomor antrean <b style="font-size:40px;display:block">${o.no||'-'}</b><br>Total dibayar ${rp(o.total)}<br>${selesai?'Silakan ambil di toko.':o.status==='Dicetak'?'Pesanan sedang dicetak.':'Pesanan masuk antrean.'}</p>
+  <button id="lagi">Pesan lagi</button></div>`;
+  $('lagi').onclick=()=>{save('saya','');cekStatus();hitung()};
+}
+const jam=t=>t?new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'-';
 function render(){
-  $('antrean').innerHTML='<tr><th>Pesanan<th>Rincian<th>Total<th>Status<th>Aksi</tr>'+(orders.map((o,i)=>`<tr>
-  <td><b>${o.id}</b><br><input data-o="${i}" data-k="nama" value="${esc(o.nama)}" aria-label="Nama">${esc(o.wa)}
+  $('antrean').innerHTML='<tr><th>No.<th>Pesanan<th>Rincian<th>Total<th>Status<th>Aksi</tr>'+(orders.map((o,i)=>`<tr><td><b>${o.no||'-'}</b>
+  <td>Masuk ${o.tgl}, ${jam(o.waktu)}<br>${esc(o.nama)} (${esc(o.wa)})
   <td>${esc(o.file)}<br>${o.hal} hlm × ${o.rangkap}, ${esc(o.kertas)}, ${o.warna}, ${esc(o.jilid)}<br>${esc(o.catatan)}
-  <td>${rp(o.total)}
-  <td><select data-o="${i}" data-k="status" aria-label="Status">${['Antre','Dicetak','Selesai'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>
-  <td><button data-file="${o.id}">Unduh</button> <button class="del" data-delo="${i}">Hapus</button></tr>`).join('')||'<tr><td colspan="5">Belum ada pesanan.</tr>');
-  $('harga').innerHTML='<tr><th>Jenis<th>Nama<th>Hitam putih / biaya jilid<th>Warna<th></tr>'+harga.map((h,i)=>`<tr><td>${h.t}
-  ${['n','bw','color'].map(k=>k==='color'&&h.t==='jilid'?'<td>':`<td><input data-h="${i}" data-k="${k}" ${k==='n'?'':'type="number" min="0"'} value="${esc(h[k])}" aria-label="${k}">`).join('')}
-  <td><button class="del" data-delh="${i}">Hapus</button></tr>`).join('');
+  <td>${rp(o.total)}<td>${o.status}
+  <td><button data-file="${o.id}">Unduh</button> ${o.status==='Verifikasi'?`${o.metode}<br><button data-bukti="${o.id}">Lihat bukti</button> <button data-terima="${i}">Terima</button> <button class="del" data-tolak="${i}">Tolak</button>`:''} ${['Antre','Dicetak'].includes(o.status)?`<button data-maju="${i}">${o.status==='Antre'?'Mulai cetak':'Selesai cetak'}</button>`:''} <button class="del" data-delo="${i}">Hapus</button></tr>`).join('')||'<tr><td colspan="6">Belum ada pesanan.</tr>');
+  $('harga').innerHTML='<tr><th>Item<th>Hitam putih / biaya jilid<th>Warna</tr>'+harga.map((h,i)=>`<tr><td>${esc(h.n)}
+  <td><input data-h="${i}" data-k="bw" type="number" min="0" value="${h.bw}" aria-label="Harga ${esc(h.n)}">
+  <td>${h.t==='jilid'?'':`<input data-h="${i}" data-k="color" type="number" min="0" value="${h.color}" aria-label="Harga warna ${esc(h.n)}">`}</tr>`).join('');
   laporan();
 }
 function laporan(){
-  const t=trx.filter(x=>x.tgl===$('tgl').value), jml=t.reduce((a,x)=>a+x.total,0);
-  const lembar=orders.filter(o=>o.tgl===$('tgl').value&&o.status==='Selesai').reduce((a,o)=>a+o.hal*o.rangkap,0);
-  const s=$('kas').value===''?null:$('kas').value-jml;
-  $('laporan').innerHTML=`<p>${t.length} transaksi, tercatat <b>${rp(jml)}</b>. Halaman selesai dicetak: ${lembar}.<br>${s===null?'Isi uang diterima untuk melihat selisih.':s===0?'Kas cocok.':`Selisih ${rp(s)}, perlu diperiksa.`}</p>`;
+  // Buang uang dari pesanan yang sudah dihapus
+  trx=trx.filter(x=>x.metode==='Toko'||orders.some(o=>o.id===x.id)); save('trx',trx);
+  const t=trx.filter(x=>x.tgl===$('tgl').value), jml=a=>a.reduce((n,x)=>n+x.total,0);
+  const toko=t.filter(x=>x.metode==='Toko'), online=t.filter(x=>x.metode!=='Toko');
+  $('laporan').innerHTML=`<p>Dari web: <b>${rp(jml(online))}</b> (${online.length} transaksi)<br>Di toko: <b>${rp(jml(toko))}</b> (${toko.length} transaksi)<br>Total kas: <b>${rp(jml(t))}</b></p>`+toko.map(x=>`<p>${esc(x.ket||'Penjualan toko')}: ${rp(x.total)} <button class="del" data-batal="${trx.indexOf(x)}">Hapus</button></p>`).join('');
 }
+$('catat').onclick=()=>{
+  const n=+$('kas').value; if(!(n>0)) return;
+  trx=load('trx',[]); trx.push({tgl:$('tgl').value,total:n,metode:'Toko',ket:$('ket').value}); save('trx',trx);
+  $('kas').value=$('ket').value=''; laporan();
+};
 $('admin').addEventListener('change',e=>{
-  const {o,h,k}=e.target.dataset, v=e.target.value;
-  if(o!==undefined){orders[o][k]=v;save('orders',orders)}
-  else if(h!==undefined){harga[h][k]=k==='n'?v:Math.max(0,+v);save('harga',harga);isiPilihan()}
-  laporan();
+  const {h,k}=e.target.dataset; if(h===undefined) return;
+  harga[h][k]=Math.max(0,+e.target.value); save('harga2',harga); isiPilihan();
 });
 $('admin').addEventListener('click',async e=>{
   const d=e.target.dataset;
-  if(d.add) harga.push({t:d.add,n:'Baru',bw:0,color:0});
-  else if(d.delh!==undefined){
-    if(harga.filter(x=>x.t===harga[d.delh].t).length<2) return;
-    harga.splice(d.delh,1);
-  }else if(d.delo!==undefined){
+  if(d.batal!==undefined){
     if(e.target.textContent!=='Yakin hapus?'){e.target.textContent='Yakin hapus?';return}
-    const [o]=orders.splice(d.delo,1); save('orders',orders); await store('readwrite',s=>s.delete(o.id));
+    trx.splice(+d.batal,1); save('trx',trx); laporan(); return;
+  }
+  if(d.bukti){
+    const g=await store('readonly',s=>s.get(d.bukti+'-bukti')); if(!g) return;
+    const rd=new FileReader(); rd.onload=()=>{$('buktiImg').src=rd.result;$('buktiBox').hidden=false}; rd.readAsDataURL(g); return;
+  }
+  if(d.terima||d.tolak||d.delo||d.maju) $('buktiBox').hidden=true;
+  if(d.terima!==undefined){
+    const o=orders[d.terima]; trx=load('trx',[]);
+    o.no=Math.max(0,...orders.filter(x=>x.tgl===o.tgl).map(x=>x.no||0))+1; o.status='Antre';
+    trx.push({id:o.id,tgl:hari(),total:o.total,metode:o.metode}); save('trx',trx); laporan();
+  }else if(d.tolak!==undefined){orders[d.tolak].status='Ditolak'}
+  else if(d.maju!==undefined){const o=orders[d.maju];o.status=o.status==='Antre'?'Dicetak':'Selesai'}
+  else if(d.delo!==undefined){
+    if(e.target.textContent!=='Yakin hapus?'){e.target.textContent='Yakin hapus?';return}
+    const [o]=orders.splice(d.delo,1); trx=load('trx',[]).filter(x=>x.id!==o.id); save('trx',trx); await store('readwrite',s=>s.delete(o.id));
   }else if(d.file){
     const f=await store('readonly',s=>s.get(d.file)); if(!f) return;
     const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; a.click(); return;
   }else return;
-  save('harga',harga); isiPilihan(); render();
+  save('orders',orders); render(); cekStatus();
 });
+// Perubahan dari tab lain langsung tampil
+addEventListener('storage',()=>{orders=load('orders',[]);trx=load('trx',[]);cekStatus();if(!$('admin').hidden)render()});
 
 let aktif=false, timer;
 function tampil(v){
@@ -302,7 +365,12 @@ $('masuk').onclick=()=>{
   aktif=true; $('pin').value=''; $('salah').textContent=''; diam(); tampil('admin');
 };
 $('keluar').onclick=()=>{aktif=false;tampil('pesan')};
-$('tgl').value=hari(); $('tgl').oninput=$('kas').oninput=laporan;
+$('tgl').value=hari(); $('tgl').oninput=laporan;
+// Foto QRIS asli: simpan sebagai public/qris.png. Jika tidak ada, tampil QR contoh
+$('fotoQris').onload=()=>{$('fotoQris').hidden=false;$('qrContoh').hidden=true};
+$('fotoQris').src='/qris.png';
+if(window.QRCode) new QRCode($('qrContoh'),{text:'CONTOH - bukan QRIS asli',width:200,height:200});
+cekStatus();
 isiPilihan();
 </script>
 </body>
