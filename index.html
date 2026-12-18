@@ -95,11 +95,11 @@ button:disabled{opacity:.5}
   <div class="wrap about">
     <div><h2>Cetak rapi, harga jelas</h2>
       <p>Jaka Umbaran melayani kebutuhan dokumen, penjualan barang, dan perangkat komputer. Lewat web ini, rincian pesanan tidak lagi tercecer di obrolan.</p>
-      <ul><li>Print hitam putih</li><li>Print berwarna</li><li>Ukuran A5 sampai A3</li><li>Berbagai jenis kertas</li><li>Jilid dokumen</li><li>Pilih halaman sendiri</li><li>File PDF dan DOCX</li></ul></div>
+      <ul><li>Print hitam putih</li><li>Print berwarna</li><li>Ukuran A1–A5 dan B1–B5</li><li>Berbagai jenis kertas</li><li>Jilid dokumen</li><li>Pilih halaman sendiri</li><li>File PDF dan DOCX</li></ul></div>
     <div class="badge">Lihat total harga sebelum membayar</div>
   </div>
   <div class="band"><div class="wrap cards">
-    <div><b>Otomatis</b>Hitung biaya pesanan</div><div><b>A5 sampai A3</b>Ukuran kertas</div><div><b>50 MB</b>Batas ukuran file</div><div><b>Nomor antrean</b>Muncul setelah bayar</div>
+    <div><b>Otomatis</b>Hitung biaya pesanan</div><div><b>A1–A5 &amp; B1–B5</b>Ukuran kertas</div><div><b>50 MB</b>Batas ukuran file</div><div><b>Nomor antrean</b>Muncul setelah bayar</div>
   </div></div>
   <div class="wrap center" id="layanan"><h2>Layanan kami</h2>
     <div class="cards light">
@@ -181,16 +181,55 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{retur
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 
 // Harga CONTOH, ganti dengan harga asli mitra lewat menu Admin
-let harga=load('harga3',[
- {t:'kertas',n:'A4',bw:500,color:1000},
- {t:'kertas',n:'A5',bw:400,color:800},
+let harga=load('harga8',[
+ // ===== UKURAN KERTAS (bw = hitam putih, color = berwarna, per lembar) =====
+ {t:'kertas',n:'A1 (59,4 × 84,1 cm)',bw:10000,color:20000},
+ {t:'kertas',n:'A2 (42,0 × 59,4 cm)',bw:5000,color:10000},
+ {t:'kertas',n:'A3 (29,7 × 42,0 cm)',bw:1500,color:3000},
+ {t:'kertas',n:'A4 (21,0 × 29,7 cm)',bw:500,color:1000},
+ {t:'kertas',n:'A5 (14,8 × 21,0 cm)',bw:400,color:800},
+ {t:'kertas',n:'B1 (70,7 × 100,0 cm)',bw:12000,color:24000},
+ {t:'kertas',n:'B2 (50,0 × 70,7 cm)',bw:6000,color:12000},
+ {t:'kertas',n:'B3 (35,3 × 50,0 cm)',bw:2500,color:5000},
+ {t:'kertas',n:'B4 (25,0 × 35,3 cm)',bw:1000,color:2000},
+ {t:'kertas',n:'B5 (17,6 × 25,0 cm)',bw:450,color:900},
  {t:'kertas',n:'F4 (Folio)',bw:600,color:1200},
  {t:'kertas',n:'Legal',bw:700,color:1400},
- {t:'kertas',n:'A3',bw:1500,color:3000},
+ // ===== JENIS KERTAS (bw = tambahan harga per lembar) =====
  {t:'jenis',n:'HVS 70 gsm',bw:0},
  {t:'jenis',n:'HVS 80 gsm',bw:100},
+ {t:'jenis',n:'Kertas Buram (Newsprint)',bw:0},
+ {t:'jenis',n:'Doorslag',bw:100},
+ {t:'jenis',n:'NCR (No Carbon Required)',bw:300},
+ {t:'jenis',n:'Thermal',bw:200},
  {t:'jenis',n:'Art Paper 120 gsm',bw:500},
+ {t:'jenis',n:'Matte Paper (Doff)',bw:600},
  {t:'jenis',n:'Art Carton 210 gsm',bw:1500},
+ {t:'jenis',n:'Sublime / Transfer Paper',bw:1500},
+ {t:'jenis',n:'Buffalo',bw:800},
+ {t:'jenis',n:'BC (Brief Card / Manila)',bw:500},
+ {t:'jenis',n:'BW (Blues White)',bw:300},
+ {t:'jenis',n:'Concorde',bw:500},
+ {t:'jenis',n:'Linen (Linen Jepang)',bw:800},
+ {t:'jenis',n:'Jasmine',bw:600},
+ {t:'jenis',n:'Asturo',bw:600},
+ {t:'jenis',n:'Ivory',bw:700},
+ {t:'jenis',n:'Duplex',bw:600},
+ {t:'jenis',n:'Samson Kraft',bw:500},
+ {t:'jenis',n:'Corrugated (Kardus)',bw:1000},
+ {t:'jenis',n:'Yellow Board / Grey Board',bw:1000},
+ {t:'jenis',n:'Photo Paper Glossy',bw:1500},
+ {t:'jenis',n:'Photo Paper Silky',bw:1500},
+ {t:'jenis',n:'Photo Paper Luster',bw:1700},
+ {t:'jenis',n:'Photo Paper Metallic',bw:2000},
+ {t:'jenis',n:'Kertas Stiker Chromo',bw:1000},
+ {t:'jenis',n:'Kertas Stiker Vinyl',bw:2000},
+ {t:'jenis',n:'Kertas Stiker HVS',bw:800},
+ {t:'jenis',n:'Kertas Stiker Transparan',bw:2000},
+ {t:'jenis',n:'Kalkir (Tracing Paper)',bw:400},
+ {t:'jenis',n:'Yupo',bw:3000},
+ {t:'jenis',n:'Security Paper',bw:2000},
+ // ===== JILID =====
  {t:'jilid',n:'Tanpa jilid',bw:0},
  {t:'jilid',n:'Jilid',bw:5000}]);
 let orders=load('orders',[]), trx=load('trx',[]);
@@ -338,7 +377,7 @@ $('catat').onclick=()=>{
 };
 $('admin').addEventListener('change',e=>{
   const {h,k}=e.target.dataset; if(h===undefined) return;
-  harga[h][k]=Math.max(0,+e.target.value); save('harga3',harga); isiPilihan();
+  harga[h][k]=Math.max(0,+e.target.value); save('harga8',harga); isiPilihan();
 });
 $('admin').addEventListener('click',async e=>{
   const d=e.target.dataset;
