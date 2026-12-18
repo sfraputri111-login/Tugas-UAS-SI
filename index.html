@@ -94,12 +94,12 @@ button:disabled{opacity:.5}
   </div>
   <div class="wrap about">
     <div><h2>Cetak rapi, harga jelas</h2>
-      <p>Jaka Umbaran melayani kebutuhan dokumen, penjualan barang, dan perangkat komputer. Lewat web ini, rincian pesanan tidak lagi tercecer.</p>
-      <ul><li>Print hitam putih</li><li>Print berwarna</li><li>Kertas A4 dan F4</li><li>Jilid dokumen</li><li>Gambar JPG dan PNG</li><li>File PDF dan DOCX</li></ul></div>
+      <p>Jaka Umbaran melayani kebutuhan dokumen, penjualan barang, dan perangkat komputer. Lewat web ini, rincian pesanan tidak lagi tercecer di obrolan.</p>
+      <ul><li>Print hitam putih</li><li>Print berwarna</li><li>Ukuran A5 sampai A3</li><li>Berbagai jenis kertas</li><li>Jilid dokumen</li><li>Pilih halaman sendiri</li><li>File PDF dan DOCX</li></ul></div>
     <div class="badge">Lihat total harga sebelum membayar</div>
   </div>
   <div class="band"><div class="wrap cards">
-    <div><b>Otomatis</b>Hitung biaya pesanan</div><div><b>A4 &amp; F4</b>Pilihan kertas</div><div><b>50 MB</b>Batas ukuran file</div><div><b>Nomor antrean</b>Muncul setelah bayar</div>
+    <div><b>Otomatis</b>Hitung biaya pesanan</div><div><b>A5 sampai A3</b>Ukuran kertas</div><div><b>50 MB</b>Batas ukuran file</div><div><b>Nomor antrean</b>Muncul setelah bayar</div>
   </div></div>
   <div class="wrap center" id="layanan"><h2>Layanan kami</h2>
     <div class="cards light">
@@ -119,8 +119,11 @@ button:disabled{opacity:.5}
     </div>
     <label class="drop" id="drop"><b>Tarik file ke sini atau ketuk untuk memilih</b><span id="namaFile">PDF, DOCX, JPG, atau PNG, maks. 50 MB</span><input id="file" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png"></label>
     <div class="dua">
-    <label>Jumlah halaman<input id="hal" type="number" min="1" value="1"></label>
-    <label>Kertas<select id="kertas"></select></label>
+    <label>Total halaman file (otomatis)<input id="hal" readonly placeholder="Terisi setelah unggah"></label>
+    <label>Halaman yang dicetak<select id="mode"><option value="semua">Semua halaman</option><option value="custom">Pilih halaman sendiri</option></select></label>
+    <label id="lblPilih" hidden>Nomor halaman<input id="pilih" placeholder="Contoh: 1-3, 5, 8-10"></label>
+    <label>Ukuran kertas<select id="kertas"></select></label>
+    <label>Jenis kertas<select id="jenis"></select></label>
     <label>Warna<select id="warna"><option value="bw">Hitam putih</option><option value="color">Berwarna</option></select></label>
     <label>Jilid<select id="jilid"></select></label>
     <label>Rangkap<input id="rangkap" type="number" min="1" value="1"></label>
@@ -178,9 +181,16 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{retur
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 
 // Harga CONTOH, ganti dengan harga asli mitra lewat menu Admin
-let harga=load('harga2',[
+let harga=load('harga3',[
  {t:'kertas',n:'A4',bw:500,color:1000},
- {t:'kertas',n:'F4',bw:600,color:1200},
+ {t:'kertas',n:'A5',bw:400,color:800},
+ {t:'kertas',n:'F4 (Folio)',bw:600,color:1200},
+ {t:'kertas',n:'Legal',bw:700,color:1400},
+ {t:'kertas',n:'A3',bw:1500,color:3000},
+ {t:'jenis',n:'HVS 70 gsm',bw:0},
+ {t:'jenis',n:'HVS 80 gsm',bw:100},
+ {t:'jenis',n:'Art Paper 120 gsm',bw:500},
+ {t:'jenis',n:'Art Carton 210 gsm',bw:1500},
  {t:'jilid',n:'Tanpa jilid',bw:0},
  {t:'jilid',n:'Jilid',bw:5000}]);
 let orders=load('orders',[]), trx=load('trx',[]);
@@ -190,23 +200,36 @@ const db=new Promise((ok,no)=>{const r=indexedDB.open('cetak',1);r.onupgradeneed
 const store=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r.result);t.onerror=no})};
 
 function isiPilihan(){
-  for(const t of['kertas','jilid'])
+  for(const t of['kertas','jenis','jilid'])
     $(t).innerHTML=harga.map((h,i)=>h.t===t?`<option value="${i}">${esc(h.n)}</option>`:'').join('');
   hitung();
 }
+// Hitung jumlah halaman dari tulisan seperti "1-3, 5, 8-10"
+function rentang(t,maks){
+  const set=new Set();
+  for(const p of t.split(',')){
+    const m=p.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/); if(!m) return 0;
+    const a=+m[1], b=+(m[2]||m[1]); if(a<1||b<a||b>maks) return 0;
+    for(let i=a;i<=b;i++) set.add(i);
+  }
+  return set.size;
+}
 function detail(){
-  const k=harga[$('kertas').value], j=harga[$('jilid').value];
-  if(!k||!j) return null;
-  const hal=Math.max(1,parseInt($('hal').value)||1), r=Math.max(1,parseInt($('rangkap').value)||1);
-  const w=$('warna').value;
-  return{hal,rangkap:r,kertas:k.n,warna:w==='bw'?'Hitam putih':'Berwarna',jilid:j.n,satuan:k[w],biayaJilid:j.bw,total:(hal*k[w]+j.bw)*r};
+  const k=harga[$('kertas').value], jn=harga[$('jenis').value], j=harga[$('jilid').value], tot=+$('hal').value;
+  if(!k||!jn||!j||!tot) return null;
+  const custom=$('mode').value==='custom', hal=custom?rentang($('pilih').value,tot):tot;
+  if(!hal) return null;
+  const r=Math.max(1,parseInt($('rangkap').value)||1), w=$('warna').value, satuan=k[w]+jn.bw;
+  return{hal,total_file:tot,pilih:custom?$('pilih').value.trim():'Semua',rangkap:r,kertas:k.n,jenis:jn.n,warna:w==='bw'?'Hitam putih':'Berwarna',jilid:j.n,satuan,biayaJilid:j.bw,total:(hal*satuan+j.bw)*r};
 }
 function hitung(){
   const d=detail(); $('bayar').hidden=true; $('checkout').hidden=false;
-  $('rincian').innerHTML=d?`${d.hal} hlm × ${rp(d.satuan)} (${esc(d.kertas)}, ${d.warna})<br>Jilid ${esc(d.jilid)}: ${rp(d.biayaJilid)}<br>Rangkap: ${d.rangkap}`:'Daftar harga belum lengkap.';
+  $('lblPilih').hidden=$('mode').value!=='custom';
+  const pesan=!+$('hal').value?'Unggah dokumen untuk melihat harga.':$('mode').value==='custom'?'Nomor halaman tidak valid. Contoh: 1-3, 5, 8-10 (maksimal '+$('hal').value+').':'Daftar harga belum lengkap.';
+  $('rincian').innerHTML=d?`${d.hal} dari ${d.total_file} halaman${d.pilih==='Semua'?'':' ('+esc(d.pilih)+')'} × ${rp(d.satuan)}<br>${esc(d.kertas)}, ${esc(d.jenis)}, ${d.warna}<br>Jilid ${esc(d.jilid)}: ${rp(d.biayaJilid)}<br>Rangkap: ${d.rangkap}`:pesan;
   $('total').textContent=rp(d?d.total:0);
 }
-$('pesan').addEventListener('input',e=>{if(e.target.name==='metode'){$('qris').hidden=e.target.value!=='QRIS';$('bank').hidden=e.target.value==='QRIS';document.querySelectorAll('[name=metode]').forEach(x=>x.parentElement.hidden=!x.checked)}else if(e.target.id!=='bukti')hitung()});
+$('pesan').addEventListener('input',e=>{if(e.target.name==='metode'){$('qris').hidden=e.target.value!=='QRIS';$('bank').hidden=e.target.value==='QRIS'}else if(e.target.id!=='bukti')hitung()});
 
 // Hitung halaman: PDF dibaca pdf.js, gambar 1 halaman, DOCX dari data Word
 async function halamanDocx(f){
@@ -226,10 +249,10 @@ async function halamanDocx(f){
 $('file').onchange=async()=>{
   const f=$('file').files[0], info=$('pesanInfo'); info.textContent=''; info.className='';
   $('namaFile').textContent='PDF, DOCX, JPG, atau PNG, maks. 50 MB';
-  if(!f) return;
+  if(!f){$('hal').value='';hitung();return}
   if(f.size>50*1024*1024||!/\.(pdf|docx|jpe?g|png)$/i.test(f.name)){$('file').value='';info.textContent='Pilih PDF, DOCX, JPG, atau PNG maksimal 50 MB.';return}
   $('namaFile').textContent=`Terpilih: ${f.name}`;
-  $('hal').value=''; $('checkout').disabled=true; info.textContent='Menghitung halaman...';
+  $('hal').value=''; hitung(); $('checkout').disabled=true; info.textContent='Menghitung halaman...';
   let n=0;
   try{
     if(/\.pdf$/i.test(f.name)){
@@ -238,23 +261,23 @@ $('file').onchange=async()=>{
     }else n=/\.docx$/i.test(f.name)?await halamanDocx(f):1;
   }catch(e){console.error(e)}
   if($('file').files[0]!==f) return;
-  $('checkout').disabled=false;
-  if(n){$('hal').value=n;info.textContent=`${n} halaman terdeteksi.`+(/docx$/i.test(f.name)?' Cek kembali jumlahnya.':'')}
-  else info.textContent='Halaman tidak terbaca. Isi jumlah halaman secara manual.';
+  $('checkout').disabled=!n;
+  if(n){$('hal').value=n;info.textContent=`${n} halaman terdeteksi.`+(/docx$/i.test(f.name)?'':'')}
+  else info.textContent='Halaman file tidak terbaca. Ubah ke PDF lalu unggah lagi.';
   hitung();
 };
 
 for(const ev of['dragover','dragleave','drop'])$('drop').addEventListener(ev,e=>{
   e.preventDefault(); $('drop').classList.toggle('over',ev==='dragover');
-  if(ev==='drop'&&e.dataTransfer.files.length){$('file').files=e.dataTransfer.files;hitung();$('file').onchange()}
+  if(ev==='drop'&&e.dataTransfer.files.length){$('file').files=e.dataTransfer.files;$('file').onchange()}
 });
 
 $('checkout').onclick=()=>{
   $('pesanInfo').className='';
-  const ok=$('nama').value.trim()&&/^\d{10,15}$/.test($('wa').value)&&$('file').files[0]&&+$('hal').value>0&&detail();
+  const ok=$('nama').value.trim()&&/^\d{10,15}$/.test($('wa').value)&&$('file').files[0]&&detail();
   $('bayar').hidden=!ok; $('checkout').hidden=!!ok;
-  document.querySelectorAll('[name=metode]').forEach(x=>{x.checked=false;x.parentElement.hidden=false}); $('qris').hidden=$('bank').hidden=true;
-  $('pesanInfo').textContent=ok?'':'Isi nama, nomor WhatsApp (10-15 angka), dan pilih dokumen, serta pastikan jumlah halaman terisi.';
+  document.querySelectorAll('[name=metode]').forEach(x=>x.checked=false); $('qris').hidden=$('bank').hidden=true;
+  $('pesanInfo').textContent=ok?'':'Isi nama, nomor WhatsApp (10-15 angka), unggah dokumen, dan pastikan halaman yang dipilih valid.';
 };
 $('lunas').onclick=async()=>{
   const f=$('file').files[0], d=detail(), id='JU'+Date.now().toString().slice(-8);
@@ -293,12 +316,12 @@ const jam=t=>t?new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-
 function render(){
   $('antrean').innerHTML='<tr><th>No.<th>Pesanan<th>Rincian<th>Total<th>Status<th>Aksi</tr>'+(orders.map((o,i)=>`<tr><td><b>${o.no||'-'}</b>
   <td>Masuk ${o.tgl}, ${jam(o.waktu)}<br>${esc(o.nama)} (${esc(o.wa)})
-  <td>${esc(o.file)}<br>${o.hal} hlm × ${o.rangkap}, ${esc(o.kertas)}, ${o.warna}, ${esc(o.jilid)}<br>${esc(o.catatan)}
+  <td>${esc(o.file)}<br>${o.hal} hlm${o.pilih&&o.pilih!=='Semua'?' ('+esc(o.pilih)+')':''} × ${o.rangkap}, ${esc(o.kertas)}, ${esc(o.jenis||'')}, ${o.warna}, ${esc(o.jilid)}<br>${esc(o.catatan)}
   <td>${rp(o.total)}<td>${o.status}
   <td><button data-file="${o.id}">Unduh</button> ${o.status==='Verifikasi'?`${o.metode}<br><button data-bukti="${o.id}">Lihat bukti</button> <button data-terima="${i}">Terima</button> <button class="del" data-tolak="${i}">Tolak</button>`:''} ${['Antre','Dicetak'].includes(o.status)?`<button data-maju="${i}">${o.status==='Antre'?'Mulai cetak':'Selesai cetak'}</button>`:''} <button class="del" data-delo="${i}">Hapus</button></tr>`).join('')||'<tr><td colspan="6">Belum ada pesanan.</tr>');
-  $('harga').innerHTML='<tr><th>Item<th>Hitam putih / biaya jilid<th>Warna</tr>'+harga.map((h,i)=>`<tr><td>${esc(h.n)}
+  $('harga').innerHTML='<tr><th>Item<th>Harga (hitam putih, tambahan jenis, atau biaya jilid)<th>Harga warna</tr>'+harga.map((h,i)=>`<tr><td>${esc(h.n)}<br><small>${{kertas:'Ukuran kertas',jenis:'Jenis kertas (tambahan per lembar)',jilid:'Jilid (per pesanan)'}[h.t]}</small>
   <td><input data-h="${i}" data-k="bw" type="number" min="0" value="${h.bw}" aria-label="Harga ${esc(h.n)}">
-  <td>${h.t==='jilid'?'':`<input data-h="${i}" data-k="color" type="number" min="0" value="${h.color}" aria-label="Harga warna ${esc(h.n)}">`}</tr>`).join('');
+  <td>${h.t!=='kertas'?'':`<input data-h="${i}" data-k="color" type="number" min="0" value="${h.color}" aria-label="Harga warna ${esc(h.n)}">`}</tr>`).join('');
   laporan();
 }
 function laporan(){
@@ -315,7 +338,7 @@ $('catat').onclick=()=>{
 };
 $('admin').addEventListener('change',e=>{
   const {h,k}=e.target.dataset; if(h===undefined) return;
-  harga[h][k]=Math.max(0,+e.target.value); save('harga2',harga); isiPilihan();
+  harga[h][k]=Math.max(0,+e.target.value); save('harga3',harga); isiPilihan();
 });
 $('admin').addEventListener('click',async e=>{
   const d=e.target.dataset;
